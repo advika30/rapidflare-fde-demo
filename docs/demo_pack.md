@@ -7,7 +7,7 @@ Turn technical requirements into a defensible shortlist. This briefing shows how
 
 [Download Excel catalog (.xlsx)](https://github.com/advika30/rapidflare-fde-demo/raw/refs/heads/main/catalog/catalog.xlsx)
 
-The repository is private. Sign in to GitHub with an account that has repository access to download the workbook. The [README](https://github.com/advika30/rapidflare-fde-demo/blob/main/README.md) explains its three sheets.
+The workbook is available from the public GitHub repository. The [README](https://github.com/advika30/rapidflare-fde-demo/blob/main/README.md) explains its three sheets.
 
 ### How the workflow works
 
