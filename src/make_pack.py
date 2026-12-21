@@ -144,12 +144,15 @@ def render_pack():
 
     rect(margin, 562, usable, 76, NAVY, 9)
     txt(margin+14, 572, "DOWNLOAD EXCEL CATALOG  /  .XLSX", 12, WHITE, True)
-    para(margin+14, 594, "Click this panel for the GitHub workbook. Private repository access required.", usable-28, 10, 14, WHITE)
-    para(margin+14, 610, "Offline copy available in the PDF attachments panel.", usable-28, 9, 12, WHITE)
+    para(margin+14, 594, "Download catalog.xlsx from GitHub", usable-28, 11, 14, WHITE)
+    para(margin+14, 610, "Or open the embedded copy in your PDF reader's attachments panel.", usable-28, 9, 12, WHITE)
     c.linkURL(CATALOG_URL, (margin, h-638, w-margin, h-562), relative=0, thickness=0)
     para(margin, 654, "[Open the interactive advisor](https://chatgpt.com/g/g-p-6b28b829da208191a97e9182e0425c7f/project)", usable, 11, 16)
-    txt(margin, 678, "Read the run guide (page 9)", 11, TEAL, True)
+    txt(margin, 677, "Read the run guide (page 9)", 11, TEAL, True)
+    c.setStrokeColor(TEAL)
+    c.line(margin, h-690, margin+150, h-690)
     c.linkRect("", "run-guide", (margin, h-696, margin+180, h-674), relative=0, thickness=0)
+    para(margin, 702, "If links do not respond in the GitHub preview, download this PDF and open it in a PDF reader.", usable, 9, 13, muted)
     finish()
 
     def panel(top, label, body, height, fill=soft):
@@ -290,6 +293,7 @@ def render_pack():
     panel(409, "03  /  Rebuild", "Place the original PDFs in one folder. Run python src/ingest.py --input /path/to/datasheets --output catalog/catalog.xlsx. The README contains full commands and tests.", 110, PALE)
     panel(537, "04  /  Try GPT", "Create a ChatGPT Project, upload catalog.xlsx and paste the project instructions from docs/chatgpt_project_instructions.md. Check answers against the source pages.", 110)
     para(margin, 675, "The README is also attached to this PDF. The local CLI handles a limited set of questions. ChatGPT access and usage limits apply.", usable, 11, 16, muted)
+    para(margin, 724, "[Open the full README on GitHub](https://github.com/advika30/rapidflare-fde-demo/blob/main/README.md)", usable, 11, 16)
     finish()
     c.save()
     # Embed the actual workbook and run guide for offline PDF readers.
@@ -297,6 +301,7 @@ def render_pack():
     from pypdf import PdfReader, PdfWriter
     pdf = ROOT / "docs/demo_pack.pdf"
     writer = PdfWriter(clone_from=BytesIO(pdf.read_bytes()))
+    writer.pdf_header = "%PDF-1.7"
     writer.add_attachment("catalog.xlsx", (ROOT / "catalog/catalog.xlsx").read_bytes())
     writer.add_attachment("README.md", (ROOT / "README.md").read_bytes())
     data = BytesIO()
