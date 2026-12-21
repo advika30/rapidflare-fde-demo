@@ -4,6 +4,8 @@ Sales engineers often need to answer questions across many electronics datasheet
 
 The Python ingestion step runs without an LLM or network calls. The interactive advisor uses the generated workbook. A small command-line reference tool is also included for repeatable local checks.
 
+**[Download the Excel catalog (.xlsx)](https://github.com/advika30/rapidflare-fde-demo/raw/refs/heads/main/catalog/catalog.xlsx)** · Private GitHub repository access required.
+
 ## 1. Follow the workflow
 
 The flow starts with supplier documents. Python extracts and checks the data before it enters the catalog. A sales question then guides the advisor toward a cited answer or an explicit information gap.
@@ -55,7 +57,7 @@ python src/agent.py "What is the AIB-MN33-S1 operating temperature?"
 python src/agent.py "Which products have PoE, CAN and work at -20 °C or lower?"
 ```
 
-The included [Excel catalog](catalog/catalog.xlsx) can be queried immediately. The CLI handles a limited set of demo questions and runs locally without an API key.
+The included [Download Excel catalog (.xlsx)](https://github.com/advika30/rapidflare-fde-demo/raw/refs/heads/main/catalog/catalog.xlsx) can be queried immediately. The CLI handles a limited set of demo questions and runs locally without an API key.
 
 ### Rebuild from the source PDFs
 

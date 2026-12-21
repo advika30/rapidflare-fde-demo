@@ -15,6 +15,7 @@ MUTED = colors.HexColor("#526A7B")
 PALE = colors.HexColor("#EAF5F3")
 LINE = colors.HexColor("#D9E5E9")
 WHITE = colors.white
+CATALOG_URL = "https://github.com/advika30/rapidflare-fde-demo/raw/refs/heads/main/catalog/catalog.xlsx"
 
 
 def inline(text):
@@ -85,7 +86,7 @@ def render_pack():
         rect(margin, h-45, usable, 1, LINE)
         txt(margin, h-35, "Product advisor  /  " + label, 9, muted)
         c.setFillColor(muted)
-        c.drawRightString(w-margin, 21, f"{page:02d} / 05")
+        c.drawRightString(w-margin, 21, f"{page:02d} / 07")
 
     def heading(kicker, title, subtitle):
         txt(margin, 57, kicker.upper(), 10, TEAL, True)
@@ -104,61 +105,106 @@ def render_pack():
         c.showPage()
 
     base(1, "Overview")
-    rect(0, 38, w, 174, NAVY)
-    rect(margin, 57, 31, 3, gold)
-    txt(margin, 69, "NVIDIA Marketplace", 30, WHITE, True)
-    txt(margin, 106, "Sales demo brief", 22, WHITE)
-    para(margin, 147, "Turn technical requirements into a defensible shortlist. Prepare for the customer call with cited specifications and clear follow-up questions.", usable-20, 13, 19, WHITE)
-    txt(margin, 230, "THE WORKFLOW", 10, TEAL, True)
+    rect(0, 38, w, 130, NAVY)
+    rect(margin, 51, 31, 3, gold)
+    txt(margin, 62, "NVIDIA Marketplace", 28, WHITE, True)
+    txt(margin, 98, "Sales demo brief", 19, WHITE)
+    para(margin, 126, "Prepare for the customer call with cited specifications and clear follow-up questions.", usable-10, 12, 17, WHITE)
+
+    txt(margin, 184, "HOW THE WORKFLOW WORKS", 11, TEAL, True)
     gap = 10
     bw = (usable-2*gap)/3
-    for i, (label, desc) in enumerate([
-        ("01  /  Evidence", "Supplier PDFs"),
-        ("02  /  Catalog", "Typed Excel + sources"),
-        ("03  /  Advisor", "Cited answers")]):
+    steps = [
+        ("01  /  Supplier PDFs", "Start with datasheets containing product specifications and operating conditions."),
+        ("02  /  Excel catalog", "Python extracts and checks values, then records facts and source pages in Excel."),
+        ("03  /  GPT advisor", "Ask a question. The advisor uses the workbook to answer, cite pages and flag gaps."),
+    ]
+    for i, (label, desc) in enumerate(steps):
         x = margin+i*(bw+gap)
-        rect(x, 250, bw, 56, PALE, 7)
-        txt(x+10, 259, label, 10, TEAL, True)
-        para(x+10, 276, desc, bw-20, 10, 13)
-    txt(margin, 326, "FIVE SALES USE CASES", 11, TEAL, True)
+        rect(x, 205, bw, 105, PALE, 7)
+        txt(x+10, 215, label, 10, TEAL, True)
+        para(x+10, 236, desc, bw-20, 10, 14)
+
+    txt(margin, 330, "FIVE SALES USE CASES", 11, TEAL, True)
     cases = [
-        ("Lookup", "Confirm a device specification and its operating conditions during a call."),
+        ("Lookup", "Confirm a specification and its operating conditions."),
         ("Comparison", "Compare compute options with performance definitions visible."),
-        ("Filtering", "Narrow a fleet shortlist by interfaces and environmental limits."),
+        ("Filtering", "Narrow a shortlist by interfaces and environmental limits."),
         ("Recommendation", "Find a deployment candidate and identify integration checks."),
         ("Missing information", "Recognize gaps and route commercial questions to Sales."),
     ]
-    y = 348
+    y = 350
     for label, desc in cases:
-        rect(margin, y, usable, 55, soft, 6)
-        txt(margin+12, y+9, label, 11, NAVY, True)
-        para(margin+12, y+25, desc, usable-24, 10, 13, muted)
-        y += 61
-    para(margin, 667, "[Interactive advisor](https://chatgpt.com/g/g-p-6b28b829da208191a97e9182e0425c7f/project)  |  [Excel catalog](https://github.com/advika30/rapidflare-fde-demo/blob/main/catalog/catalog.xlsx)  |  [Run guide](https://github.com/advika30/rapidflare-fde-demo/blob/main/README.md)", usable, 11, 16)
+        rect(margin, y, usable, 34, soft, 5)
+        txt(margin+10, y+10, label, 10, NAVY, True)
+        para(margin+139, y+9, desc, usable-149, 10, 13, muted)
+        y += 39
+
+    rect(margin, 562, usable, 76, NAVY, 9)
+    txt(margin+14, 572, "DOWNLOAD EXCEL CATALOG  /  .XLSX", 12, WHITE, True)
+    para(margin+14, 594, "Click this panel to download the generated workbook from GitHub.", usable-28, 10, 14, WHITE)
+    para(margin+14, 610, "GitHub sign-in and private repository access required.", usable-28, 9, 12, WHITE)
+    c.linkURL(CATALOG_URL, (margin, h-638, w-margin, h-562), relative=0, thickness=0)
+    para(margin, 654, "[Open the interactive advisor](https://chatgpt.com/g/g-p-6b28b829da208191a97e9182e0425c7f/project)  |  [Read the run guide](https://github.com/advika30/rapidflare-fde-demo/blob/main/README.md)", usable, 11, 16)
     finish()
 
-    base(2, "Find and compare")
-    heading("Demo 01 / 02", "Find and compare", "Start with a precise answer, then compare documented specifications.")
-    card(151, "Lookup", "What is the AIB-MN33-S1 operating temperature?",
-         "-25 to +80 °C, depending on power mode. Source: Aetina_AIB_MN33_S1_datasheet.pdf, p. 1.", 119)
-    card(288, "Comparison", "Compare AGX Orin 64GB vs T4000.",
-         "AGX Orin 64GB lists 275 INT8 TOPS (sparse), 64 GB LPDDR5 and 204.8 GB/s. T4000 lists 600 TOPS with basis not stated, 1,200 FP4 TFLOPS and 64 GB memory. These TOPS values cannot be ranked directly.", 167)
-    rect(margin, 480, usable, 96, PALE, 8)
-    txt(margin+14, 491, "READ THE BASIS", 10, TEAL, True)
-    para(margin+14, 511, "The Orin figure specifies INT8 and sparsity. T4000's TOPS basis is unstated. Keep FP4 TFLOPS separate when discussing performance.", usable-28, 12, 17)
-    para(margin, 596, "Sources: NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf, p. 1; NVIDIA_Jetson_T4000_datasheet.pdf, p. 1.", usable, 10, 15, muted)
+    def panel(top, label, body, height, fill=soft):
+        rect(margin, top, usable, height, fill, 9)
+        txt(margin+14, top+12, label.upper(), 10, TEAL, True)
+        para(margin+14, top+32, body, usable-28, 12, 18)
+
+    def source_block(refs):
+        rect(margin, 690, usable, 1, LINE)
+        txt(margin, 700, "SOURCE PAGES", 10, TEAL, True)
+        for i, ref in enumerate(refs):
+            para(margin, 719+i*13, ref, usable, 9, 12, muted)
+
+    def demo_heading(n, title, question, purpose):
+        base(n+1, title)
+        txt(margin, 57, f"SALES DEMO {n:02d} / 05", 10, TEAL, True)
+        txt(margin, 76, title, 25, NAVY, True)
+        para(margin, 114, question, usable, 17, 22, NAVY, True)
+        para(margin, 160, purpose, usable, 11, 16, muted)
+
+    demo_heading(1, "Find a temperature range",
+                 "What is the AIB-MN33-S1 operating temperature?",
+                 "Use this lookup when a customer needs to know whether a device can operate in a hot or cold environment.")
+    rect(margin, 218, usable, 110, NAVY, 9)
+    txt(margin+15, 231, "DOCUMENTED RANGE", 10, WHITE, True)
+    txt(margin+15, 254, "-25 to +80 °C", 27, WHITE, True)
+    para(margin+15, 293, "The range depends on the power mode.", usable-30, 11, 16, WHITE)
+    panel(350, "What to explain", "This is the device operating range. The power mode is the setting that controls its power use. The full range may not apply in every mode.", 105)
+    panel(474, "Ask the customer", "What ambient temperature and power setting will the installation use? Confirm the applicable conditions before committing to a design.", 105, PALE)
+    source_block(["Aetina_AIB_MN33_S1_datasheet.pdf, p. 1"])
     finish()
 
-    base(3, "Shortlist")
-    heading("Demo 03", "Build a cold-weather shortlist", "Which products have PoE, CAN and work at -20 °C or lower?")
-    rect(margin, 151, usable, 45, PALE, 7)
-    para(margin+12, 162, "Five documented candidates. Optional PoE is included and marked.", usable-24, 11, 15)
-    widths = [174, 75, 86, 56, usable-391]
-    headers = ["Product", "Min °C", "PoE", "CAN", "Lifecycle"]
+    demo_heading(2, "Compare compute options",
+                 "Compare AGX Orin 64GB vs T4000.",
+                 "Use this comparison to discuss memory and power needs while keeping performance claims in context.")
+    gap = 12
+    half = (usable-gap)/2
+    for i, (name, details) in enumerate([
+        ("AGX Orin 64GB", "275 INT8 TOPS, sparse. 64 GB LPDDR5 memory. 204.8 GB/s memory bandwidth."),
+        ("Jetson T4000", "600 TOPS, basis not stated. 64 GB memory. 1,200 FP4 TFLOPS is a separate metric.")
+    ]):
+        x = margin+i*(half+gap)
+        rect(x, 218, half, 142, soft, 9)
+        txt(x+12, 231, name, 13, NAVY, True)
+        para(x+12, 257, details, half-24, 11, 17)
+    panel(380, "Why a direct ranking is unsafe", "TOPS means trillions of operations per second. INT8 is an 8-bit integer format. Sparse processing can skip zero values. T4000 does not state the TOPS basis, so the figures cannot be ranked directly.", 119, PALE)
+    panel(517, "Ask the customer", "Which model, memory needs and power limits matter? Use a workload benchmark with matching precision and settings before choosing.", 91)
+    source_block(["NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf, p. 1",
+                  "NVIDIA_Jetson_T4000_datasheet.pdf, p. 1"])
+    finish()
+
+    demo_heading(3, "Build a cold-weather shortlist",
+                 "Which products have PoE, CAN and work at -20 °C or lower?",
+                 "Use these candidates to narrow a fleet shortlist. PoE supplies power over Ethernet. CAN is a communication bus used in industrial and vehicle systems.")
+    widths = [177, 62, 83, 55, usable-377]
+    rect(margin, 222, usable, 29, NAVY, 4)
     x = margin
-    rect(margin, 211, usable, 28, NAVY, 4)
-    for col, width in zip(headers, widths):
-        txt(x+7, 218, col, 9, WHITE, True)
+    for label, width in zip(["Product", "Min °C", "PoE", "CAN", "Lifecycle"], widths):
+        txt(x+6, 230, label, 9, WHITE, True)
         x += width
     rows = [
         ("Blox MX1010-1", "-25", "Yes", "Yes", "Not stated"),
@@ -168,35 +214,40 @@ def render_pack():
         ("EAC-2100", "-20", "Yes", "Yes", "Active"),
     ]
     for i, row in enumerate(rows):
-        y = 239+i*37
-        rect(margin, y, usable, 37, soft if i%2 == 0 else WHITE)
+        y = 251+i*35
+        rect(margin, y, usable, 35, soft if i%2 == 0 else WHITE)
         x = margin
         for val, width in zip(row, widths):
-            txt(x+7, y+12, val, 9, INK, val == "EOL")
+            txt(x+6, y+11, val, 9, INK, val == "EOL")
             x += width
-    txt(margin, 442, "QUALIFICATIONS", 10, TEAL, True)
-    para(margin, 462, "AIB, NRU and EAC temperatures depend on power mode. NRU also depends on peripherals. J2012 requires airflow and optional PoE. Confirm configuration before committing.", usable, 11, 16)
-    txt(margin, 520, "SOURCE PAGES", 10, TEAL, True)
-    for i, ref in enumerate([
-        "AI_Blox_Blox_MX1010_1_datasheet.pdf, p. 1",
-        "Aetina_AIB_MN33_S1_datasheet.pdf, p. 1",
-        "Neousys_NRU_120S_datasheet.pdf, pp. 1-2",
-        "Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf, pp. 1-2",
-        "Vecow_EAC_2100_datasheet.pdf, pp. 1-2"]):
-        para(margin, 540+i*19, ref, usable, 9, 13, muted)
+    panel(446, "Read the shortlist carefully", "EOL means end of life. J2012 needs the optional PoE configuration and airflow. AIB, NRU and EAC temperature limits depend on power mode. NRU also depends on peripherals.", 112, PALE)
+    para(margin, 576, "Confirm the installation conditions and lifecycle requirements before selecting a product.", usable, 11, 16, muted)
+    source_block(["AI_Blox_Blox_MX1010_1_datasheet.pdf, p. 1",
+                  "Aetina_AIB_MN33_S1_datasheet.pdf, p. 1",
+                  "Neousys_NRU_120S_datasheet.pdf, pp. 1-2",
+                  "Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf, pp. 1-2",
+                  "Vecow_EAC_2100_datasheet.pdf, pp. 1-2"])
     finish()
 
-    base(4, "Recommend and qualify")
-    heading("Demo 04 / 05", "Recommend and qualify", "Connect the shortlist to a deployment and identify missing commercial information.")
-    card(151, "Recommendation", "Recommend a fanless system for railway cameras.",
-         "Vecow EAC-2100 lists fanless cooling, four GMSL inputs, two PoE ports and a railway application. Confirm camera compatibility, power budget and installation conditions. Vecow_EAC_2100_datasheet.pdf, pp. 1-2.", 166)
-    card(337, "Missing information", "What are the EAC-2100 price and lead time?",
-         "Both are not stated in the catalog. Request a current quote and lead time from Sales. Product reference: Vecow_EAC_2100_datasheet.pdf, pp. 1-2.", 143)
-    rect(margin, 505, usable, 65, PALE, 8)
-    para(margin+13, 518, "Before a commitment, confirm the camera interface, ambient conditions and required qualification tests with the customer.", usable-26, 11, 16)
+    demo_heading(4, "Recommend for railway cameras",
+                 "Recommend a fanless system for railway cameras.",
+                 "Connect the customer's deployment needs to a documented candidate and identify what still needs confirmation.")
+    panel(218, "Suggested candidate  /  Vecow EAC-2100", "The datasheet lists fanless cooling and a railway application. It also lists four GMSL camera inputs and two PoE ports.", 108, PALE)
+    panel(345, "What those features mean", "Fanless cooling operates without a cooling fan. GMSL is a camera connection interface. PoE can supply power over an Ethernet connection.", 108)
+    panel(472, "Confirm before a commitment", "Check the camera interface, power budget and installation conditions with the customer. Confirm the required temperature and qualification tests for the railway deployment.", 108, PALE)
+    source_block(["Vecow_EAC_2100_datasheet.pdf, pp. 1-2"])
     finish()
 
-    base(5, "Prepare for the call")
+    demo_heading(5, "Handle missing information",
+                 "What are the EAC-2100 price and lead time?",
+                 "Use this answer when a customer needs a commercial commitment that the supplied documents do not establish.")
+    panel(218, "Catalog finding", "Price is not stated. Lead time is not stated. The catalog provides product specifications for EAC-2100.", 105, PALE)
+    panel(345, "What to say", "The supplied catalog does not provide a price or delivery schedule. We can request a current quotation and confirmed lead time from Sales.", 105)
+    panel(472, "Next step", "Ask Sales for the required quantity, destination and target delivery date so they can obtain a current quote and schedule.", 105, PALE)
+    source_block(["Vecow_EAC_2100_datasheet.pdf, pp. 1-2"])
+    finish()
+
+    base(7, "Prepare for the call")
     heading("Call preparation", "Prepare for the call", "Align on requirements and ownership before the next customer conversation.")
     txt(margin, 151, "ASSUMPTIONS", 10, TEAL, True)
     rect(margin, 173, usable, 109, soft, 8)
@@ -215,7 +266,7 @@ def render_pack():
         para(margin+39, y+9, q, usable-50, 11, 15)
     txt(margin, 535, "EXPLORE", 10, TEAL, True)
     para(margin, 555, "[Open the interactive advisor](https://chatgpt.com/g/g-p-6b28b829da208191a97e9182e0425c7f/project)", usable, 12, 16)
-    para(margin, 582, "[Download the Excel catalog](https://github.com/advika30/rapidflare-fde-demo/blob/main/catalog/catalog.xlsx)  |  [Read the run guide](https://github.com/advika30/rapidflare-fde-demo/blob/main/README.md)", usable, 11, 16)
+    para(margin, 582, f"[Download the Excel catalog (.xlsx)]({CATALOG_URL})  |  [Read the run guide](https://github.com/advika30/rapidflare-fde-demo/blob/main/README.md)", usable, 11, 16)
     finish()
     c.save()
 
