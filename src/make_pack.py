@@ -86,7 +86,7 @@ def render_pack():
         rect(margin, h-45, usable, 1, LINE)
         txt(margin, h-35, "Product advisor  /  " + label, 9, muted)
         c.setFillColor(muted)
-        c.drawRightString(w-margin, 21, f"{page:02d} / 07")
+        c.drawRightString(w-margin, 21, f"{page:02d} / 08")
 
     def heading(kicker, title, subtitle):
         txt(margin, 57, kicker.upper(), 10, TEAL, True)
@@ -247,26 +247,36 @@ def render_pack():
     source_block(["Vecow_EAC_2100_datasheet.pdf, pp. 1-2"])
     finish()
 
-    base(7, "Prepare for the call")
-    heading("Call preparation", "Prepare for the call", "Align on requirements and ownership before the next customer conversation.")
-    txt(margin, 151, "ASSUMPTIONS", 10, TEAL, True)
-    rect(margin, 173, usable, 109, soft, 8)
-    para(margin+13, 186, "The supplied PDFs define the scope. Blank means not stated. EOL products remain visible and are flagged. Optional features require configuration confirmation. Specifications and lifecycle commitments do not establish current stock. Performance depends on precision, sparsity and mode.", usable-26, 11, 16)
-    txt(margin, 302, "QUESTIONS FOR SALES", 10, TEAL, True)
-    questions = [
-        "Which requirements are mandatory for railway camera deployments?",
-        "Should EOL products be excluded from default shortlists?",
-        "Who owns current pricing, lead times and supplier updates?",
-        "Which camera configurations and qualification checks should be validated?",
+    base(7, "Assumptions")
+    heading("Call preparation", "Assumptions to confirm", "These assumptions guide the demo. Confirm them with Sales before using the shortlist in a customer commitment.")
+    assumptions = [
+        ("Evidence scope", "The supplied datasheets define the evidence available today. A blank means the document does not state the value. It does not establish that a feature is absent."),
+        ("Temperature and options", "The filter uses the stated minimum device temperature and includes optional PoE. The installed configuration, power mode and airflow may change the usable range."),
+        ("Lifecycle", "EOL products remain visible for comparison. We assume Sales will decide whether to exclude them from new designs. An unstated status does not mean Active."),
+        ("Performance", "TOPS figures are comparable only when precision, sparsity and mode align. We leave an unstated basis unknown and keep FP4 TFLOPS separate."),
+        ("Deployment fit", "EAC-2100 is a documented candidate for railway cameras. Camera compatibility, power budget and site qualification still need confirmation."),
+        ("Commercial terms", "Datasheet prices, where listed, are historical document values. Current price, availability and lead time require a supplier quote."),
     ]
-    for i, q in enumerate(questions):
-        y = 325+i*48
-        rect(margin, y, usable, 42, soft, 6)
-        txt(margin+11, y+11, f"{i+1:02d}", 10, TEAL, True)
-        para(margin+39, y+9, q, usable-50, 11, 15)
-    txt(margin, 535, "EXPLORE", 10, TEAL, True)
-    para(margin, 555, "[Open the interactive advisor](https://chatgpt.com/g/g-p-6b28b829da208191a97e9182e0425c7f/project)", usable, 12, 16)
-    para(margin, 582, f"[Download the Excel catalog (.xlsx)]({CATALOG_URL})  |  [Read the run guide](https://github.com/advika30/rapidflare-fde-demo/blob/main/README.md)", usable, 11, 16)
+    for i, (label, body) in enumerate(assumptions):
+        panel(154+i*99, label, body, 89, PALE if i%2 == 0 else soft)
+    finish()
+
+    base(8, "Questions for Sales")
+    heading("Call preparation", "Questions for Sales", "Use these questions to turn a technical shortlist into a customer-ready decision.")
+    questions = [
+        ("Which requirements are mandatory for the first deployment?", "Separate must-haves from preferences for temperature, camera inputs, PoE and CAN. This determines which candidates qualify."),
+        ("What installation and power conditions will the customer use?", "Confirm ambient range, airflow, power mode and camera load. These can change whether a documented range or optional feature applies."),
+        ("Should new designs exclude EOL products?", "Agree whether to hide EOL items by default and how to handle products with unstated lifecycle status."),
+        ("What workload and acceptance test should define performance?", "Capture the model, precision, latency and power limits. This gives the engineering team a fair basis for comparing candidates."),
+        ("Who owns quotes, lead times and supplier updates?", "Identify the contact and expected turnaround for pricing, availability and revised datasheets. Agree how to refresh the catalog."),
+        ("What must be verified before a railway deployment?", "Confirm camera interfaces and required qualification tests with the customer. Assign an owner for each open integration check."),
+    ]
+    for i, (question, reason) in enumerate(questions):
+        y = 150+i*100
+        rect(margin, y, usable, 91, PALE if i%2 == 0 else soft, 8)
+        txt(margin+12, y+10, f"{i+1:02d}", 10, TEAL, True)
+        para(margin+40, y+9, question, usable-52, 12, 16, NAVY, True)
+        para(margin+40, y+32, reason, usable-52, 10, 14, muted)
     finish()
     c.save()
 

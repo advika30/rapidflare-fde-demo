@@ -140,19 +140,22 @@ Vecow_EAC_2100_datasheet.pdf, pp. 1-2.
 
 <!-- pagebreak -->
 
-# Prepare for the call
+# Assumptions to confirm
 
-### Assumptions
+- **Evidence scope** — The supplied PDFs define the evidence available today. A blank means the document does not state the value. It does not establish that a feature is absent.
+- **Temperature and options** — The filter uses the stated minimum device temperature and includes optional PoE. The installed configuration, power mode and airflow may change the usable range.
+- **Lifecycle** — EOL products remain visible for comparison. Sales should decide whether to exclude them from new designs. An unstated status does not mean Active.
+- **Performance** — Compare TOPS only when precision, sparsity and mode align. An unstated basis remains unknown. Keep FP4 TFLOPS separate.
+- **Deployment fit** — EAC-2100 is a documented candidate for railway cameras. Camera compatibility, power budget and site qualification still need confirmation.
+- **Commercial terms** — Datasheet prices, where listed, are document values. Current price, availability and lead time require a supplier quote.
 
-The supplied PDFs define the scope. Blank means not stated. EOL products remain visible and are flagged. Optional features require configuration confirmation. Specifications and lifecycle commitments do not establish current stock. Performance depends on precision, sparsity and mode. Check original pages before engineering sign-off.
+<!-- pagebreak -->
 
-### Questions for Sales
+# Questions for Sales
 
-- Which requirements are mandatory for railway camera deployments?
-- Should EOL products be excluded from default shortlists?
-- Who owns current pricing, lead times and supplier updates?
-- Which camera configurations and qualification checks should be validated?
-
-### Explore
-
-[Open the interactive advisor](https://chatgpt.com/g/g-p-6b28b829da208191a97e9182e0425c7f/project) · [Download the Excel catalog (.xlsx)](https://github.com/advika30/rapidflare-fde-demo/raw/refs/heads/main/catalog/catalog.xlsx) · [Read the run guide](https://github.com/advika30/rapidflare-fde-demo/blob/main/README.md)
+1. **Which requirements are mandatory for the first deployment?** Separate must-haves from preferences for temperature, camera inputs, PoE and CAN. This determines which candidates qualify.
+2. **What installation and power conditions will the customer use?** Confirm ambient range, airflow, power mode and camera load. These can change whether a documented range or optional feature applies.
+3. **Should new designs exclude EOL products?** Agree whether to hide EOL items by default and how to handle products with unstated lifecycle status.
+4. **What workload and acceptance test should define performance?** Capture the model, precision, latency and power limits. This gives engineering a fair basis for comparison.
+5. **Who owns quotes, lead times and supplier updates?** Identify the contact and expected turnaround for pricing, availability and revised datasheets. Agree how to refresh the catalog.
+6. **What must be verified before a railway deployment?** Confirm camera interfaces and required qualification tests with the customer. Assign an owner for each open integration check.
