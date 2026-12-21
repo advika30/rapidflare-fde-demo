@@ -140,17 +140,6 @@ Vecow_EAC_2100_datasheet.pdf, pp. 1-2.
 
 <!-- pagebreak -->
 
-# Assumptions to confirm
-
-- **Evidence scope** — The supplied PDFs define the evidence available today. A blank means the document does not state the value. It does not establish that a feature is absent.
-- **Temperature and options** — The filter uses the stated minimum device temperature and includes optional PoE. The installed configuration, power mode and airflow may change the usable range.
-- **Lifecycle** — EOL products remain visible for comparison. Sales should decide whether to exclude them from new designs. An unstated status does not mean Active.
-- **Performance** — Compare TOPS only when precision, sparsity and mode align. An unstated basis remains unknown. Keep FP4 TFLOPS separate.
-- **Deployment fit** — EAC-2100 is a documented candidate for railway cameras. Camera compatibility, power budget and site qualification still need confirmation.
-- **Commercial terms** — Datasheet prices, where listed, are document values. Current price, availability and lead time require a supplier quote.
-
-<!-- pagebreak -->
-
 # Questions for Sales
 
 1. **Which requirements are mandatory for the first deployment?** Separate must-haves from preferences for temperature, camera inputs, PoE and CAN. This determines which candidates qualify.
@@ -159,3 +148,18 @@ Vecow_EAC_2100_datasheet.pdf, pp. 1-2.
 4. **What workload and acceptance test should define performance?** Capture the model, precision, latency and power limits. This gives engineering a fair basis for comparison.
 5. **Who owns quotes, lead times and supplier updates?** Identify the contact and expected turnaround for pricing, availability and revised datasheets. Agree how to refresh the catalog.
 6. **What must be verified before a railway deployment?** Confirm camera interfaces and required qualification tests with the customer. Assign an owner for each open integration check.
+
+<!-- pagebreak -->
+
+# Assumptions behind the build
+
+These assumptions define what the demo can support. Confirm them before expanding the catalog.
+
+- **Source and layout** — The supplied PDFs are the evidence scope. Extraction assumes text-based specification tables with the supplied headings and layout.
+- **Normalization** — Named-product rules handle known exceptions. New revisions need review. Provenance points to a page but cannot prove every interpretation.
+- **Missing values** — A blank means not stated. GPT is instructed to use the workbook and cite pages, but its behavior is not a hard source restriction.
+- **Temperature and options** — The cold filter uses stated device limits and includes optional PoE. Power mode, airflow and configuration can change the usable range.
+- **Lifecycle** — EOL products remain visible for comparison. An unstated status does not mean Active. Sales decides whether EOL items qualify for new designs.
+- **Performance** — Compare TOPS only when precision, sparsity and mode align. An unstated basis stays unknown. FP4 TFLOPS remains a separate metric.
+- **Deployment fit** — EAC-2100 is a candidate for railway cameras. Camera compatibility, power budget and site qualification still need confirmation.
+- **Commercial terms** — Listed prices are document values. Current price, stock and lead time require a supplier quote.

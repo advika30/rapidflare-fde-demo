@@ -106,12 +106,13 @@ DATASHEETS=/path/to/datasheets python -m unittest discover -s tests -v</pre>
     <a class="button secondary" href="#run-guide">Read the run guide</a></nav>
     <section><h2>How the workflow works</h2><p>Supplier PDFs provide the evidence. Python extracts and checks the values, then writes the catalog and source pages to Excel. The GPT advisor uses that workbook to answer questions and flag gaps.</p>
     <h3>Workbook format</h3><p>Catalog holds product rows, Facts preserves source wording, and Provenance records the PDF and page for each populated value.</p></section>
-    SECTIONS
     GUIDE
+    SECTIONS
     </main></body></html>"""
     # The original Markdown cover includes online links. The portable cover above
     # supplies local navigation and an embedded workbook instead.
     page = page.replace("WORKBOOK_DATA", workbook).replace("SECTIONS", sections).replace("GUIDE", guide)
+    page = "\n".join(line.rstrip() for line in page.splitlines()) + "\n"
     (ROOT / "docs/demo_pack.html").write_text(page, encoding="utf-8")
 
 

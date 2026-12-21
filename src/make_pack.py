@@ -148,7 +148,7 @@ def render_pack():
     para(margin+14, 610, "Or open the embedded copy in your PDF reader's attachments panel.", usable-28, 9, 12, WHITE)
     c.linkURL(CATALOG_URL, (margin, h-638, w-margin, h-562), relative=0, thickness=0)
     para(margin, 654, "[Open the interactive advisor](https://chatgpt.com/g/g-p-6b28b829da208191a97e9182e0425c7f/project)", usable, 11, 16)
-    txt(margin, 677, "Read the run guide (page 9)", 11, TEAL, True)
+    txt(margin, 677, "Read the run guide (page 7)", 11, TEAL, True)
     c.setStrokeColor(TEAL)
     c.line(margin, h-690, margin+150, h-690)
     c.linkRect("", "run-guide", (margin, h-696, margin+180, h-674), relative=0, thickness=0)
@@ -254,20 +254,16 @@ def render_pack():
     source_block(["Vecow_EAC_2100_datasheet.pdf, pp. 1-2"])
     finish()
 
-    base(7, "Assumptions")
-    heading("Call preparation", "Assumptions to confirm", "These assumptions guide the demo. Confirm them with Sales before using the shortlist in a customer commitment.")
-    assumptions = [
-        ("Evidence scope", "The supplied datasheets define the evidence available today. A blank means the document does not state the value. It does not establish that a feature is absent."),
-        ("Temperature and options", "The filter uses the stated minimum device temperature and includes optional PoE. The installed configuration, power mode and airflow may change the usable range."),
-        ("Lifecycle", "EOL products remain visible for comparison. We assume Sales will decide whether to exclude them from new designs. An unstated status does not mean Active."),
-        ("Performance", "TOPS figures are comparable only when precision, sparsity and mode align. We leave an unstated basis unknown and keep FP4 TFLOPS separate."),
-        ("Deployment fit", "EAC-2100 is a documented candidate for railway cameras. Camera compatibility, power budget and site qualification still need confirmation."),
-        ("Commercial terms", "Datasheet prices, where listed, are historical document values. Current price, availability and lead time require a supplier quote."),
-    ]
-    for i, (label, body) in enumerate(assumptions):
-        panel(154+i*99, label, body, 89, PALE if i%2 == 0 else soft)
+    base(7, "Run guide")
+    c.bookmarkPage("run-guide")
+    heading("Run guide", "Open and run the advisor", "Use the included Excel immediately, or rebuild it from the original supplier PDFs.")
+    panel(153, "01  /  Explore", "Open catalog.xlsx from the PDF attachments panel. Catalog contains product rows, Facts preserves source wording, and Provenance records PDF pages.", 110, PALE)
+    panel(281, "02  /  Run locally", "Install Python 3.10 or later. In the repository root, create a virtual environment and install requirements.txt. Run python src/agent.py with a question in quotes.", 110)
+    panel(409, "03  /  Rebuild", "Place the original PDFs in one folder. Run python src/ingest.py --input /path/to/datasheets --output catalog/catalog.xlsx. The README contains full commands and tests.", 110, PALE)
+    panel(537, "04  /  Try GPT", "Create a ChatGPT Project, upload catalog.xlsx and paste the project instructions from docs/chatgpt_project_instructions.md. Check answers against the source pages.", 110)
+    para(margin, 675, "The README is also attached to this PDF. The local CLI handles a limited set of questions. ChatGPT access and usage limits apply.", usable, 11, 16, muted)
+    para(margin, 724, "[Open the full README on GitHub](https://github.com/advika30/rapidflare-fde-demo/blob/main/README.md)", usable, 11, 16)
     finish()
-
     base(8, "Questions for Sales")
     heading("Call preparation", "Questions for Sales", "Use these questions to turn a technical shortlist into a customer-ready decision.")
     questions = [
@@ -285,15 +281,23 @@ def render_pack():
         para(margin+40, y+9, question, usable-52, 12, 16, NAVY, True)
         para(margin+40, y+32, reason, usable-52, 10, 14, muted)
     finish()
-    base(9, "Run guide")
-    c.bookmarkPage("run-guide")
-    heading("Run guide", "Open and run the advisor", "Use the included Excel immediately, or rebuild it from the original supplier PDFs.")
-    panel(153, "01  /  Explore", "Open catalog.xlsx from the PDF attachments panel. Catalog contains product rows, Facts preserves source wording, and Provenance records PDF pages.", 110, PALE)
-    panel(281, "02  /  Run locally", "Install Python 3.10 or later. In the repository root, create a virtual environment and install requirements.txt. Run python src/agent.py with a question in quotes.", 110)
-    panel(409, "03  /  Rebuild", "Place the original PDFs in one folder. Run python src/ingest.py --input /path/to/datasheets --output catalog/catalog.xlsx. The README contains full commands and tests.", 110, PALE)
-    panel(537, "04  /  Try GPT", "Create a ChatGPT Project, upload catalog.xlsx and paste the project instructions from docs/chatgpt_project_instructions.md. Check answers against the source pages.", 110)
-    para(margin, 675, "The README is also attached to this PDF. The local CLI handles a limited set of questions. ChatGPT access and usage limits apply.", usable, 11, 16, muted)
-    para(margin, 724, "[Open the full README on GitHub](https://github.com/advika30/rapidflare-fde-demo/blob/main/README.md)", usable, 11, 16)
+    base(9, "Assumptions")
+    heading("Build decisions", "Assumptions behind the build", "These assumptions define what the demo can support. Confirm them before expanding the catalog.")
+    assumptions = [
+        ("Source and layout", "The supplied PDFs are the evidence scope. Extraction assumes text-based specification tables with the supplied headings and layout."),
+        ("Normalization", "Named-product rules handle known exceptions. New revisions need review. Provenance points to a page but cannot prove every interpretation."),
+        ("Missing values", "A blank means not stated. GPT is instructed to use the workbook and cite pages, but its behavior is not a hard source restriction."),
+        ("Temperature and options", "The cold filter uses stated device limits and includes optional PoE. Power mode, airflow and configuration can change the usable range."),
+        ("Lifecycle", "EOL products remain visible for comparison. An unstated status does not mean Active. Sales decides whether EOL items qualify for new designs."),
+        ("Performance", "Compare TOPS only when precision, sparsity and mode align. An unstated basis stays unknown. FP4 TFLOPS remains a separate metric."),
+        ("Deployment fit", "EAC-2100 is a candidate for railway cameras. Camera compatibility, power budget and site qualification still need confirmation."),
+        ("Commercial terms", "Listed prices are document values. Current price, stock and lead time require a supplier quote."),
+    ]
+    for i, (label, body) in enumerate(assumptions):
+        y = 151+i*78
+        rect(margin, y, usable, 72, PALE if i%2 == 0 else soft, 7)
+        txt(margin+12, y+7, label.upper(), 9, TEAL, True)
+        para(margin+12, y+22, body, usable-24, 10, 14)
     finish()
     c.save()
     # Embed the actual workbook and run guide for offline PDF readers.
