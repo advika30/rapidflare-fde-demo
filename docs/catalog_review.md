@@ -13,3 +13,11 @@ The one-run build reads 20 supplied PDFs and validates that each populated Catal
 ## Limits
 
 The extractor is tailored to the supplied layout. Classification and manufacturer inference are marked in Provenance. Page validation confirms the reference exists, not that every semantic inference is correct. Review new layouts and contradictory source text before relying on the output. No current price, inventory, measured performance or independent hardware validation is included.
+
+## What I would change at scale
+
+Replace named-product exceptions with versioned, field-level extraction rules that match explicit evidence and record the matching text and page. Add regression fixtures for each layout and a review queue for conflicts or missing evidence. Track source hashes and compare revisions before publishing changes.
+
+Store performance as a separate table with product, metric, value, unit, precision, sparsity, mode and source page. Keep unstated bases unknown. Only rank records with compatible definitions. This also handles multiple performance modes without adding a new column for each one.
+
+At larger volume, route unfamiliar layouts to a human-reviewed adapter queue. Measure field accuracy against a labeled sample, review exceptions, and publish only after provenance and regression checks pass. The current pipeline stays deterministic and uses no LLM calls.

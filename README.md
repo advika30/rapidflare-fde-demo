@@ -21,7 +21,7 @@ python src/agent.py "What is the AIB-MN33-S1 operating temperature?"
 python src/agent.py "Which products have PoE, CAN and work at -20 °C or lower?"
 ```
 
-The CLI is a limited, deterministic reference planner. The interactive LLM advisor runs in the [PDF-only ChatGPT Project](https://chatgpt.com/g/g-p-6b28b829da208191a97e9182e0425c7f/project). ChatGPT access and usage limits apply. For a fresh project, upload catalog/catalog.xlsx and paste docs/chatgpt_project_instructions.md into Project instructions. Use project-only memory where available. Reviewer access must be granted by the owner through Share.
+The CLI is a limited, deterministic reference planner. The interactive LLM advisor runs in the [PDF-only ChatGPT Project](https://chatgpt.com/g/g-p-6b28b829da208191a97e9182e0425c7f/project). ChatGPT access and usage limits apply. For a fresh project, upload catalog/catalog.xlsx and paste docs/chatgpt_project_instructions.md into Project instructions. Use project-only memory where available. Project access depends on the sharing settings of the ChatGPT workspace.
 
 ## Workflow
 
@@ -64,3 +64,7 @@ The workbook provides document specifications, not current prices, stock, measur
 - [Project instructions](docs/chatgpt_project_instructions.md)
 
 Regenerate the pack and reference answers with `python src/make_pack.py`.
+
+## Product-specific rules and scaling
+
+The extractor includes targeted normalizations for IGX Orin 700, Jetson AGX Thor T5000, IGX Thor Developer Kit Mini, reComputer Industrial J2012 and NRU-120S. These address the supplied PDFs and can fail silently or become stale on revised datasheets. They are visible in `src/ingest.py` and should be reviewed when sources change. See the catalog review for a migration plan.

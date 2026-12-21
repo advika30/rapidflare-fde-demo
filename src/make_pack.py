@@ -5,8 +5,28 @@ from xml.sax.saxutils import escape, quoteattr
 from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.pagesizes import A4
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak
+from reportlab.platypus import SimpleDocTemplate, Paragraph, PageBreak, Table, TableStyle, Spacer
 from agent import ROOT, Catalog, offline_plan, execute
+
+NAVY = colors.HexColor("#142D43")
+TEAL = colors.HexColor("#087E78")
+INK = colors.HexColor("#263D50")
+MUTED = colors.HexColor("#526A7B")
+PALE = colors.HexColor("#EAF5F3")
+LINE = colors.HexColor("#D9E5E9")
+WHITE = colors.white
+
+
+def inline(text):
+    text = text.replace("**", "")
+    parts = []
+    pos = 0
+    for m in re.finditer(r"\[([^]]+)\]\(([^)]+)\)", text):
+        parts.append(escape(text[pos:m.start()]))
+        parts.append(f'<link href={quoteattr(m.group(2))} color="#087E78"><u>{escape(m.group(1))}</u></link>')
+        pos = m.end()
+    parts.append(escape(text[pos:]))
+    return "".join(parts)
 
 
 def main():
@@ -18,50 +38,186 @@ def main():
                       execute(offline_plan(q, catalog), catalog), "```", ""])
     (ROOT / "docs/demo_answers.md").write_text("\n".join(lines))
 
-    styles = {
-        "title": ParagraphStyle("title", fontName="Helvetica-Bold", fontSize=24, leading=29,
-                                textColor=colors.HexColor("#17324D"), spaceAfter=15),
-        "head": ParagraphStyle("head", fontName="Helvetica-Bold", fontSize=15, leading=20,
-                               textColor=colors.HexColor("#116B61"), spaceBefore=12, spaceAfter=6),
-        "body": ParagraphStyle("body", fontName="Helvetica", fontSize=10, leading=15,
-                               textColor=colors.HexColor("#243A4D"), spaceAfter=8),
-    }
+    render_pack()
 
-    def inline(text):
-        parts = []
-        pos = 0
-        for m in re.finditer(r"\[([^]]+)\]\(([^)]+)\)", text):
-            parts.append(escape(text[pos:m.start()]))
-            parts.append(f'<link href={quoteattr(m.group(2))} color="#116B61">{escape(m.group(1))}</link>')
-            pos = m.end()
-        parts.append(escape(text[pos:]))
-        return "".join(parts)
 
-    story = []
-    for line in (ROOT / "docs/demo_pack.md").read_text().splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        if line == "<!-- pagebreak -->":
-            story.append(PageBreak())
-        elif line.startswith("# "):
-            story.append(Paragraph(inline(line[2:]), styles["title"]))
-        elif line.startswith("## "):
-            story.append(Paragraph(inline(line[3:]), styles["head"]))
-        elif line.startswith("- "):
-            story.append(Paragraph("• " + inline(line[2:]), styles["body"]))
+def render_pack():
+    from reportlab.pdfgen import canvas
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.platypus import Paragraph
+
+    w, h = A4
+    c = canvas.Canvas(str(ROOT / "docs/demo_pack.pdf"), pagesize=A4)
+    c.setTitle("NVIDIA Marketplace | Sales demo brief")
+    c.setAuthor("Rapidflare take-home demo")
+    margin = 44
+    usable = w - 2 * margin
+    soft = colors.HexColor("#F3F7F8")
+    gold = colors.HexColor("#E6B35D")
+    muted = colors.HexColor("#526A7B")
+
+    def rect(x, top, width, height, fill, radius=0):
+        c.setFillColor(fill)
+        if radius:
+            c.roundRect(x, h-top-height, width, height, radius, stroke=0, fill=1)
         else:
-            story.append(Paragraph(inline(line), styles["body"]))
+            c.rect(x, h-top-height, width, height, stroke=0, fill=1)
 
-    def footer(canvas, doc):
-        canvas.setFont("Helvetica", 9)
-        canvas.setFillColor(colors.HexColor("#496174"))
-        canvas.drawString(48, 28, "Rapidflare take-home | Sales demo pack")
-        canvas.drawRightString(A4[0] - 48, 28, str(doc.page))
+    def txt(x, top, text, size=11, color=INK, bold=False):
+        c.setFillColor(color)
+        c.setFont("Helvetica-Bold" if bold else "Helvetica", size)
+        c.drawString(x, h-top-size, text)
 
-    doc = SimpleDocTemplate(str(ROOT / "docs/demo_pack.pdf"), pagesize=A4,
-                            leftMargin=48, rightMargin=48, topMargin=48, bottomMargin=55)
-    doc.build(story, onFirstPage=footer, onLaterPages=footer)
+    def para(x, top, text, width, size=11, leading=16, color=INK, bold=False):
+        st = ParagraphStyle("p", fontName="Helvetica-Bold" if bold else "Helvetica",
+                            fontSize=size, leading=leading, textColor=color)
+        p = Paragraph(inline(text), st)
+        _, height = p.wrap(width, 800)
+        p.drawOn(c, x, h-top-height)
+        return height
+
+    def base(page, label):
+        rect(0, 0, w, 38, NAVY)
+        txt(margin, 11, "RAPIDFLARE  /  SALES BRIEF", 11, WHITE, True)
+        c.setFillColor(WHITE)
+        c.setFont("Helvetica", 9)
+        c.drawRightString(w-margin, h-24, "NVIDIA MARKETPLACE")
+        rect(margin, h-45, usable, 1, LINE)
+        txt(margin, h-35, "Product advisor  /  " + label, 9, muted)
+        c.setFillColor(muted)
+        c.drawRightString(w-margin, 21, f"{page:02d} / 05")
+
+    def heading(kicker, title, subtitle):
+        txt(margin, 57, kicker.upper(), 10, TEAL, True)
+        txt(margin, 76, title, 25, NAVY, True)
+        para(margin, 112, subtitle, usable, 11, 16, muted)
+
+    def card(top, label, question, answer, height):
+        rect(margin, top, usable, height, soft, 10)
+        rect(margin, top+13, 3, height-26, TEAL, 1)
+        txt(margin+16, top+14, label.upper(), 10, TEAL, True)
+        y = top+35
+        y += para(margin+16, y, question, usable-32, 15, 19, NAVY, True)+10
+        para(margin+16, y, answer, usable-32, 11, 16)
+
+    def finish():
+        c.showPage()
+
+    base(1, "Overview")
+    rect(0, 38, w, 174, NAVY)
+    rect(margin, 57, 31, 3, gold)
+    txt(margin, 69, "NVIDIA Marketplace", 30, WHITE, True)
+    txt(margin, 106, "Sales demo brief", 22, WHITE)
+    para(margin, 147, "Turn technical requirements into a defensible shortlist. Prepare for the customer call with cited specifications and clear follow-up questions.", usable-20, 13, 19, WHITE)
+    txt(margin, 230, "THE WORKFLOW", 10, TEAL, True)
+    gap = 10
+    bw = (usable-2*gap)/3
+    for i, (label, desc) in enumerate([
+        ("01  /  Evidence", "Supplier PDFs"),
+        ("02  /  Catalog", "Typed Excel + sources"),
+        ("03  /  Advisor", "Cited answers")]):
+        x = margin+i*(bw+gap)
+        rect(x, 250, bw, 56, PALE, 7)
+        txt(x+10, 259, label, 10, TEAL, True)
+        para(x+10, 276, desc, bw-20, 10, 13)
+    txt(margin, 326, "FIVE SALES USE CASES", 11, TEAL, True)
+    cases = [
+        ("Lookup", "Confirm a device specification and its operating conditions during a call."),
+        ("Comparison", "Compare compute options with performance definitions visible."),
+        ("Filtering", "Narrow a fleet shortlist by interfaces and environmental limits."),
+        ("Recommendation", "Find a deployment candidate and identify integration checks."),
+        ("Missing information", "Recognize gaps and route commercial questions to Sales."),
+    ]
+    y = 348
+    for label, desc in cases:
+        rect(margin, y, usable, 55, soft, 6)
+        txt(margin+12, y+9, label, 11, NAVY, True)
+        para(margin+12, y+25, desc, usable-24, 10, 13, muted)
+        y += 61
+    para(margin, 667, "[Interactive advisor](https://chatgpt.com/g/g-p-6b28b829da208191a97e9182e0425c7f/project)  |  [Excel catalog](https://github.com/advika30/rapidflare-fde-demo/blob/main/catalog/catalog.xlsx)  |  [Run guide](https://github.com/advika30/rapidflare-fde-demo/blob/main/README.md)", usable, 11, 16)
+    finish()
+
+    base(2, "Find and compare")
+    heading("Demo 01 / 02", "Find and compare", "Start with a precise answer, then compare documented specifications.")
+    card(151, "Lookup", "What is the AIB-MN33-S1 operating temperature?",
+         "-25 to +80 °C, depending on power mode. Source: Aetina_AIB_MN33_S1_datasheet.pdf, p. 1.", 119)
+    card(288, "Comparison", "Compare AGX Orin 64GB vs T4000.",
+         "AGX Orin 64GB lists 275 INT8 TOPS (sparse), 64 GB LPDDR5 and 204.8 GB/s. T4000 lists 600 TOPS with basis not stated, 1,200 FP4 TFLOPS and 64 GB memory. These TOPS values cannot be ranked directly.", 167)
+    rect(margin, 480, usable, 96, PALE, 8)
+    txt(margin+14, 491, "READ THE BASIS", 10, TEAL, True)
+    para(margin+14, 511, "The Orin figure specifies INT8 and sparsity. T4000's TOPS basis is unstated. Keep FP4 TFLOPS separate when discussing performance.", usable-28, 12, 17)
+    para(margin, 596, "Sources: NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf, p. 1; NVIDIA_Jetson_T4000_datasheet.pdf, p. 1.", usable, 10, 15, muted)
+    finish()
+
+    base(3, "Shortlist")
+    heading("Demo 03", "Build a cold-weather shortlist", "Which products have PoE, CAN and work at -20 °C or lower?")
+    rect(margin, 151, usable, 45, PALE, 7)
+    para(margin+12, 162, "Five documented candidates. Optional PoE is included and marked.", usable-24, 11, 15)
+    widths = [174, 75, 86, 56, usable-391]
+    headers = ["Product", "Min °C", "PoE", "CAN", "Lifecycle"]
+    x = margin
+    rect(margin, 211, usable, 28, NAVY, 4)
+    for col, width in zip(headers, widths):
+        txt(x+7, 218, col, 9, WHITE, True)
+        x += width
+    rows = [
+        ("Blox MX1010-1", "-25", "Yes", "Yes", "Not stated"),
+        ("AIB-MN33-S1", "-25", "Yes", "Yes", "Active"),
+        ("NRU-120S", "-25", "Yes", "Yes", "EOL"),
+        ("reComputer Industrial J2012", "-20", "Optional", "Yes", "EOL"),
+        ("EAC-2100", "-20", "Yes", "Yes", "Active"),
+    ]
+    for i, row in enumerate(rows):
+        y = 239+i*37
+        rect(margin, y, usable, 37, soft if i%2 == 0 else WHITE)
+        x = margin
+        for val, width in zip(row, widths):
+            txt(x+7, y+12, val, 9, INK, val == "EOL")
+            x += width
+    txt(margin, 442, "QUALIFICATIONS", 10, TEAL, True)
+    para(margin, 462, "AIB, NRU and EAC temperatures depend on power mode. NRU also depends on peripherals. J2012 requires airflow and optional PoE. Confirm configuration before committing.", usable, 11, 16)
+    txt(margin, 520, "SOURCE PAGES", 10, TEAL, True)
+    for i, ref in enumerate([
+        "AI_Blox_Blox_MX1010_1_datasheet.pdf, p. 1",
+        "Aetina_AIB_MN33_S1_datasheet.pdf, p. 1",
+        "Neousys_NRU_120S_datasheet.pdf, pp. 1-2",
+        "Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf, pp. 1-2",
+        "Vecow_EAC_2100_datasheet.pdf, pp. 1-2"]):
+        para(margin, 540+i*19, ref, usable, 9, 13, muted)
+    finish()
+
+    base(4, "Recommend and qualify")
+    heading("Demo 04 / 05", "Recommend and qualify", "Connect the shortlist to a deployment and identify missing commercial information.")
+    card(151, "Recommendation", "Recommend a fanless system for railway cameras.",
+         "Vecow EAC-2100 lists fanless cooling, four GMSL inputs, two PoE ports and a railway application. Confirm camera compatibility, power budget and installation conditions. Vecow_EAC_2100_datasheet.pdf, pp. 1-2.", 166)
+    card(337, "Missing information", "What are the EAC-2100 price and lead time?",
+         "Both are not stated in the catalog. Request a current quote and lead time from Sales. Product reference: Vecow_EAC_2100_datasheet.pdf, pp. 1-2.", 143)
+    rect(margin, 505, usable, 65, PALE, 8)
+    para(margin+13, 518, "Before a commitment, confirm the camera interface, ambient conditions and required qualification tests with the customer.", usable-26, 11, 16)
+    finish()
+
+    base(5, "Prepare for the call")
+    heading("Call preparation", "Prepare for the call", "Align on requirements and ownership before the next customer conversation.")
+    txt(margin, 151, "ASSUMPTIONS", 10, TEAL, True)
+    rect(margin, 173, usable, 109, soft, 8)
+    para(margin+13, 186, "The supplied PDFs define the scope. Blank means not stated. EOL products remain visible and are flagged. Optional features require configuration confirmation. Specifications and lifecycle commitments do not establish current stock. Performance depends on precision, sparsity and mode.", usable-26, 11, 16)
+    txt(margin, 302, "QUESTIONS FOR SALES", 10, TEAL, True)
+    questions = [
+        "Which requirements are mandatory for railway camera deployments?",
+        "Should EOL products be excluded from default shortlists?",
+        "Who owns current pricing, lead times and supplier updates?",
+        "Which camera configurations and qualification checks should be validated?",
+    ]
+    for i, q in enumerate(questions):
+        y = 325+i*48
+        rect(margin, y, usable, 42, soft, 6)
+        txt(margin+11, y+11, f"{i+1:02d}", 10, TEAL, True)
+        para(margin+39, y+9, q, usable-50, 11, 15)
+    txt(margin, 535, "EXPLORE", 10, TEAL, True)
+    para(margin, 555, "[Open the interactive advisor](https://chatgpt.com/g/g-p-6b28b829da208191a97e9182e0425c7f/project)", usable, 12, 16)
+    para(margin, 582, "[Download the Excel catalog](https://github.com/advika30/rapidflare-fde-demo/blob/main/catalog/catalog.xlsx)  |  [Read the run guide](https://github.com/advika30/rapidflare-fde-demo/blob/main/README.md)", usable, 11, 16)
+    finish()
+    c.save()
 
 
 if __name__ == "__main__":
