@@ -40,6 +40,8 @@ def main():
     (ROOT / "docs/demo_answers.md").write_text("\n".join(lines))
 
     render_pack()
+    from make_html_pack import make_html_pack
+    make_html_pack()
 
 
 def render_pack():
@@ -86,7 +88,7 @@ def render_pack():
         rect(margin, h-45, usable, 1, LINE)
         txt(margin, h-35, "Product advisor  /  " + label, 9, muted)
         c.setFillColor(muted)
-        c.drawRightString(w-margin, 21, f"{page:02d} / 08")
+        c.drawRightString(w-margin, 21, f"{page:02d} / 09")
 
     def heading(kicker, title, subtitle):
         txt(margin, 57, kicker.upper(), 10, TEAL, True)
@@ -142,10 +144,12 @@ def render_pack():
 
     rect(margin, 562, usable, 76, NAVY, 9)
     txt(margin+14, 572, "DOWNLOAD EXCEL CATALOG  /  .XLSX", 12, WHITE, True)
-    para(margin+14, 594, "Click this panel to download the generated workbook from GitHub.", usable-28, 10, 14, WHITE)
-    para(margin+14, 610, "GitHub sign-in and private repository access required.", usable-28, 9, 12, WHITE)
+    para(margin+14, 594, "Click this panel for the GitHub workbook. Private repository access required.", usable-28, 10, 14, WHITE)
+    para(margin+14, 610, "Offline copy available in the PDF attachments panel.", usable-28, 9, 12, WHITE)
     c.linkURL(CATALOG_URL, (margin, h-638, w-margin, h-562), relative=0, thickness=0)
-    para(margin, 654, "[Open the interactive advisor](https://chatgpt.com/g/g-p-6b28b829da208191a97e9182e0425c7f/project)  |  [Read the run guide](https://github.com/advika30/rapidflare-fde-demo/blob/main/README.md)", usable, 11, 16)
+    para(margin, 654, "[Open the interactive advisor](https://chatgpt.com/g/g-p-6b28b829da208191a97e9182e0425c7f/project)", usable, 11, 16)
+    txt(margin, 678, "Read the run guide (page 9)", 11, TEAL, True)
+    c.linkRect("", "run-guide", (margin, h-696, margin+180, h-674), relative=0, thickness=0)
     finish()
 
     def panel(top, label, body, height, fill=soft):
@@ -278,7 +282,26 @@ def render_pack():
         para(margin+40, y+9, question, usable-52, 12, 16, NAVY, True)
         para(margin+40, y+32, reason, usable-52, 10, 14, muted)
     finish()
+    base(9, "Run guide")
+    c.bookmarkPage("run-guide")
+    heading("Run guide", "Open and run the advisor", "Use the included Excel immediately, or rebuild it from the original supplier PDFs.")
+    panel(153, "01  /  Explore", "Open catalog.xlsx from the PDF attachments panel. Catalog contains product rows, Facts preserves source wording, and Provenance records PDF pages.", 110, PALE)
+    panel(281, "02  /  Run locally", "Install Python 3.10 or later. In the repository root, create a virtual environment and install requirements.txt. Run python src/agent.py with a question in quotes.", 110)
+    panel(409, "03  /  Rebuild", "Place the original PDFs in one folder. Run python src/ingest.py --input /path/to/datasheets --output catalog/catalog.xlsx. The README contains full commands and tests.", 110, PALE)
+    panel(537, "04  /  Try GPT", "Create a ChatGPT Project, upload catalog.xlsx and paste the project instructions from docs/chatgpt_project_instructions.md. Check answers against the source pages.", 110)
+    para(margin, 675, "The README is also attached to this PDF. The local CLI handles a limited set of questions. ChatGPT access and usage limits apply.", usable, 11, 16, muted)
+    finish()
     c.save()
+    # Embed the actual workbook and run guide for offline PDF readers.
+    from io import BytesIO
+    from pypdf import PdfReader, PdfWriter
+    pdf = ROOT / "docs/demo_pack.pdf"
+    writer = PdfWriter(clone_from=BytesIO(pdf.read_bytes()))
+    writer.add_attachment("catalog.xlsx", (ROOT / "catalog/catalog.xlsx").read_bytes())
+    writer.add_attachment("README.md", (ROOT / "README.md").read_bytes())
+    data = BytesIO()
+    writer.write(data)
+    pdf.write_bytes(data.getvalue())
 
 
 if __name__ == "__main__":

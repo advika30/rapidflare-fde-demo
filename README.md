@@ -6,6 +6,8 @@ The Python ingestion step runs without an LLM or network calls. The interactive 
 
 **[Download the Excel catalog (.xlsx)](https://github.com/advika30/rapidflare-fde-demo/raw/refs/heads/main/catalog/catalog.xlsx)** · Private GitHub repository access required.
 
+For a portable, offline Sales brief, download [docs/demo_pack.html](docs/demo_pack.html) and open it in a browser. Its Excel download and run guide work locally. The [PDF](docs/demo_pack.pdf) also contains the workbook and README in its attachments panel. GitHub links require access to this private repository.
+
 ## 1. Follow the workflow
 
 The flow starts with supplier documents. Python extracts and checks the data before it enters the catalog. A sales question then guides the advisor toward a cited answer or an explicit information gap.
